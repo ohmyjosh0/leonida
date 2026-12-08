@@ -52,7 +52,7 @@ async function callGemini({ apiKey, model, promptText, systemInstruction, useGro
     throw new Error('Add your Gemini API key in Setup first.');
   }
 
-  const cleanModel = (model || 'gemini-3.8-flash').trim();
+  const cleanModel = (model || 'gemini-flash-latest').trim();
   const url = `${GEMINI_BASE}/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
 
   const res = await fetch(url, {
@@ -156,15 +156,26 @@ export async function listAvailableModels(apiKey) {
   if (!apiKey) {
     throw new Error('Enter an API key first.');
   }
-  const url = `${GEMINI_BASE}/models?key=${encodeURIComponent(apiKey.trim())}`;
-  const res = await fetch(url);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data?.error?.message || `Failed to verify key (${res.status})`);
-  }
-  return (data.models || [])
-    .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
-    .map((m) => m.name.replace(/^models\//, ''));
+  const allModels = [];
+  let pageToken = '';
+
+  do {
+    const tokenParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
+    const url = `${GEMINI_BASE}/models?pageSize=100${tokenParam}&key=${encodeURIComponent(apiKey.trim())}`;
+    const res = await fetch(url);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error?.message || `Failed to verify key (${res.status})`);
+    }
+    for (const m of data.models || []) {
+      if ((m.supportedGenerationMethods || []).includes('generateContent')) {
+        allModels.push(m.name.replace(/^models\//, ''));
+      }
+    }
+    pageToken = data.nextPageToken || '';
+  } while (pageToken);
+
+  return allModels;
 }
 
 function parseLooseJson(raw) {

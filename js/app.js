@@ -7,11 +7,17 @@ import {
 } from './gemini.js';
 
 const STORAGE_KEY = 'leonida_companion_v1';
+const DEFAULT_MODEL = 'gemini-flash-latest';
+const ALLOWED_MODELS = [
+  'gemini-flash-latest',
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-pro',
+];
 
 const defaultState = {
   apiKey: '',
-  model: 'gemini-3.8-flash',
-  customModel: '',
+  model: DEFAULT_MODEL,
   useGrounding: true,
   currentChapter: 1,
   allowSpoilers: false,
@@ -59,8 +65,6 @@ const missionHistoryList = document.getElementById('mission-history-list');
 const apiKeyInput = document.getElementById('api-key-input');
 const toggleKeyVisBtn = document.getElementById('toggle-key-vis');
 const modelSelect = document.getElementById('model-select');
-const customModelField = document.getElementById('custom-model-field');
-const customModelInput = document.getElementById('custom-model-input');
 const groundingToggle = document.getElementById('grounding-toggle');
 const saveSettingsBtn = document.getElementById('save-settings-btn');
 const testApiBtn = document.getElementById('test-api-btn');
@@ -73,7 +77,11 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...defaultState };
-    return { ...defaultState, ...JSON.parse(raw) };
+    const merged = { ...defaultState, ...JSON.parse(raw) };
+    if (!ALLOWED_MODELS.includes(merged.model)) {
+      merged.model = DEFAULT_MODEL;
+    }
+    return merged;
   } catch {
     return { ...defaultState };
   }
@@ -84,9 +92,7 @@ function saveState() {
 }
 
 function getEffectiveModel() {
-  return state.model === 'custom'
-    ? (state.customModel || 'gemini-3.8-flash').trim()
-    : state.model;
+  return ALLOWED_MODELS.includes(state.model) ? state.model : DEFAULT_MODEL;
 }
 
 function escapeHtml(str) {
@@ -636,10 +642,7 @@ askMissionBtn.addEventListener('click', async () => {
 // TAB 4: SETTINGS & BACKUP
 function syncSettingsUi() {
   apiKeyInput.value = state.apiKey || '';
-  const hasOption = Array.from(modelSelect.options).some((o) => o.value === state.model);
-  modelSelect.value = hasOption ? state.model : 'custom';
-  customModelField.classList.toggle('hidden', modelSelect.value !== 'custom');
-  customModelInput.value = hasOption ? state.customModel || '' : state.model;
+  modelSelect.value = getEffectiveModel();
   groundingToggle.checked = Boolean(state.useGrounding);
   currentChapterSelect.value = String(state.currentChapter || 1);
 }
@@ -648,10 +651,6 @@ toggleKeyVisBtn.addEventListener('click', () => {
   const hidden = apiKeyInput.type === 'password';
   apiKeyInput.type = hidden ? 'text' : 'password';
   toggleKeyVisBtn.textContent = hidden ? 'Hide' : 'Show';
-});
-
-modelSelect.addEventListener('change', () => {
-  customModelField.classList.toggle('hidden', modelSelect.value !== 'custom');
 });
 
 currentChapterSelect.addEventListener('change', () => {
@@ -663,8 +662,7 @@ currentChapterSelect.addEventListener('change', () => {
 
 saveSettingsBtn.addEventListener('click', () => {
   state.apiKey = apiKeyInput.value.trim();
-  state.model = modelSelect.value;
-  state.customModel = customModelInput.value.trim();
+  state.model = ALLOWED_MODELS.includes(modelSelect.value) ? modelSelect.value : DEFAULT_MODEL;
   state.useGrounding = groundingToggle.checked;
   state.currentChapter = Number(currentChapterSelect.value);
   saveState();
@@ -677,8 +675,11 @@ testApiBtn.addEventListener('click', async () => {
   settingsFeedback.textContent = 'Checking Gemini API key & models...';
   try {
     const models = await listAvailableModels(key);
-    const geminiModels = models.filter((m) => m.includes('gemini')).slice(0, 8);
-    settingsFeedback.textContent = `Key works! Available models: ${geminiModels.join(', ')}`;
+    const chatModels = models.filter(
+      (m) => m.includes('gemini') && !/-(tts|image|embedding|robotics|computer-use)/i.test(m)
+    );
+    const displayList = chatModels.length ? chatModels : models;
+    settingsFeedback.textContent = `Key works! Available text models: ${displayList.join(', ')}`;
   } catch (err) {
     settingsFeedback.textContent = `Check failed: ${err.message}`;
   }

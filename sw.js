@@ -1,4 +1,4 @@
-const CACHE_NAME = 'leonida-guide-v1';
+const CACHE_NAME = 'leonida-guide-v3';
 const ASSETS = [
   './',
   './index.html',
