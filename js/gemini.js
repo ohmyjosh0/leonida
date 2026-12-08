@@ -52,7 +52,7 @@ async function callGemini({ apiKey, model, promptText, systemInstruction, useGro
     throw new Error('Add your Gemini API key in Setup first.');
   }
 
-  const cleanModel = (model || 'gemini-flash-latest').trim();
+  const cleanModel = (model || 'gemini-3.5-flash-lite').trim();
   const url = `${GEMINI_BASE}/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
 
   const res = await fetch(url, {
@@ -72,8 +72,8 @@ async function callGemini({ apiKey, model, promptText, systemInstruction, useGro
 
 export async function askQuickQuestion({ apiKey, model, useGrounding, question, currentChapter, allowSpoilers }) {
   const spoilerRule = allowSpoilers
-    ? 'Spoilers are allowed if relevant.'
-    : `STRICT SPOILER GUARD: The player is currently on Chapter ${currentChapter} of 5. Do NOT reveal plot twists, character fates, ending details, or mission spoilers from Chapter ${currentChapter} or later.`;
+    ? `The player is on Chapter ${currentChapter} of 5 and has allowed spoilers if relevant.`
+    : `STRICT SPOILER GUARD: The player is currently on Chapter ${currentChapter} of 5. You may reference general gameplay mechanics and earlier story context (before Chapter ${currentChapter}), but do NOT reveal story twists, character fates, endings, or mission spoilers for Chapter ${currentChapter} or any later chapter.`;
 
   const systemInstruction = [
     'You are a concise, accurate PlayStation 5 (DualSense) companion guide for Grand Theft Auto VI (GTA VI).',
@@ -86,7 +86,7 @@ export async function askQuickQuestion({ apiKey, model, useGrounding, question, 
     apiKey,
     model,
     useGrounding,
-    promptText: `GTA VI (PS5) question: ${question}`,
+    promptText: `GTA VI (PS5, player is on Chapter ${currentChapter}) question: ${question}`,
     systemInstruction,
   });
 }

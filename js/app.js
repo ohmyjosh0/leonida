@@ -7,12 +7,12 @@ import {
 } from './gemini.js';
 
 const STORAGE_KEY = 'leonida_companion_v1';
-const DEFAULT_MODEL = 'gemini-flash-latest';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const ALLOWED_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-flash-lite-latest',
   'gemini-flash-latest',
-  'gemini-2.5-flash',
   'gemini-2.5-flash-lite',
-  'gemini-2.5-pro',
 ];
 
 const defaultState = {
@@ -268,7 +268,7 @@ async function runGeminiQuickAsk() {
   }
 
   geminiQaResultEl.classList.remove('hidden');
-  geminiQaResultEl.innerHTML = `<p class="muted" style="margin:0;">Searching PS5 answer with ${escapeHtml(getEffectiveModel())}...</p>`;
+  geminiQaResultEl.innerHTML = `<p class="muted" style="margin:0;">Searching PS5 answer for Chapter ${state.currentChapter} (${state.allowSpoilers ? 'Spoilers On' : 'Spoilers Off'}) with ${escapeHtml(getEffectiveModel())}...</p>`;
   askGeminiBtn.disabled = true;
 
   try {
@@ -361,8 +361,12 @@ function renderChapters() {
 
   chapterPillsEl.querySelectorAll('.chapter-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.selectedChapterTab = Number(btn.dataset.chapter);
+      const chNum = Number(btn.dataset.chapter);
+      state.selectedChapterTab = chNum;
+      state.currentChapter = chNum;
       saveState();
+      updateHeader();
+      syncSettingsUi();
       renderChapters();
     });
   });
@@ -654,7 +658,9 @@ toggleKeyVisBtn.addEventListener('click', () => {
 });
 
 currentChapterSelect.addEventListener('change', () => {
-  state.currentChapter = Number(currentChapterSelect.value);
+  const chNum = Number(currentChapterSelect.value);
+  state.currentChapter = chNum;
+  state.selectedChapterTab = chNum;
   saveState();
   updateHeader();
   renderChapters();
