@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0c14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VI Guide" />
+  <title>Leonida Companion — GTA VI PS5 Guide</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">PS5</span>
+        <div>
+          <h1>Leonida Companion</h1>
+          <p class="subtitle" id="header-status">Chapter 1 · Spoilers Hidden</p>
+        </div>
+      </div>
+      <button id="global-spoiler-pill" class="spoiler-pill" type="button" aria-pressed="false" title="Toggle spoiler visibility">
+        <span class="pill-dot"></span>
+        <span id="spoiler-pill-label">Spoilers Off</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content" id="main-content">
+      <!-- TAB 1: QUICK Q&A -->
+      <section class="tab-panel active" id="tab-qa" aria-label="Quick Q&A">
+        <div class="search-card">
+          <div class="search-row">
+            <input
+              id="qa-search-input"
+              type="search"
+              placeholder="Ask anything... e.g. keep car running, trunk clothes"
+              autocomplete="off"
+              autocapitalize="off"
+              enterkeyhint="search"
+            />
+            <button id="voice-btn" class="icon-btn" type="button" title="Voice search" aria-label="Voice search">
+              🎙️
+            </button>
+          </div>
+          <div class="search-actions">
+            <button id="ask-gemini-btn" class="primary-btn" type="button">
+              ✨ Ask Gemini (Search)
+            </button>
+            <button id="add-custom-btn" class="ghost-btn" type="button">
+              + Save Tip
+            </button>
+          </div>
+          <div class="chip-row" id="quick-chips">
+            <button class="chip" type="button" data-query="keep car running">Car running</button>
+            <button class="chip" type="button" data-query="clothes in trunk">Trunk clothes</button>
+            <button class="chip" type="button" data-query="vehicle controls menu">Car menu</button>
+            <button class="chip" type="button" data-query="fuel gas">Fuel / Gas</button>
+            <button class="chip" type="button" data-query="manual save">Manual save</button>
+          </div>
+        </div>
+
+        <!-- Gemini Live Answer Container -->
+        <div id="gemini-qa-result" class="ai-result-card hidden"></div>
+
+        <!-- Custom Quick-Add Modal/Drawer Inline -->
+        <form id="custom-qa-form" class="card hidden">
+          <div class="card-header">
+            <h3>Save Personal Q&amp;A</h3>
+            <button type="button" class="text-btn" id="cancel-custom-btn">Close</button>
+          </div>
+          <label class="field">
+            <span>Question</span>
+            <input id="custom-q-input" type="text" placeholder="e.g. How do I refill gas?" required />
+          </label>
+          <label class="field">
+            <span>PS5 Answer (1–2 lines)</span>
+            <textarea id="custom-a-input" rows="3" placeholder="Hold L2 to aim nozzle..." required></textarea>
+          </label>
+          <label class="field">
+            <span>Tags (comma-separated)</span>
+            <input id="custom-tags-input" type="text" placeholder="car, fuel, gas" />
+          </label>
+          <button type="submit" class="primary-btn full-width">Save to My Guide</button>
+        </form>
+
+        <!-- Saved & Curated Cards -->
+        <div class="section-heading">
+          <h2>Quick Mechanics &amp; Saved Answers</h2>
+          <span class="count-badge" id="qa-count">0</span>
+        </div>
+        <div id="qa-list" class="card-stack"></div>
+      </section>
+
+      <!-- TAB 2: CHAPTERS -->
+      <section class="tab-panel" id="tab-chapters" aria-label="Chapters">
+        <div class="info-banner">
+          <strong>Golden Rule:</strong> GTA VI has <strong>no mission replay or chapter select</strong>. Keep a manual save at the start &amp; end of every chapter (15 slots).
+        </div>
+        <div class="chapter-selector" id="chapter-pills"></div>
+        <div id="chapter-detail"></div>
+      </section>
+
+      <!-- TAB 3: MISSION HELP (SPOILER-GATED) -->
+      <section class="tab-panel" id="tab-missions" aria-label="Mission Help">
+        <div class="card">
+          <h2>Spoiler-Safe Mission Helper</h2>
+          <p class="muted">
+            Stuck on a mission? Get a gentle nudge first. Plot details and full walkthroughs stay locked until you tap <strong>Allow Spoilers</strong>.
+          </p>
+          <div class="search-row">
+            <input
+              id="mission-input"
+              type="text"
+              placeholder="Mission name or where you're stuck..."
+              autocomplete="off"
+              enterkeyhint="go"
+            />
+          </div>
+          <label class="field compact-field">
+            <span>What specifically is giving you trouble? (optional)</span>
+            <input
+              id="mission-context-input"
+              type="text"
+              placeholder="e.g. can't find the back entrance, keep failing stealth"
+            />
+          </label>
+          <button id="ask-mission-btn" class="primary-btn full-width" type="button">
+            🧭 Get Layered Mission Help
+          </button>
+        </div>
+
+        <div id="mission-result-area"></div>
+
+        <div class="section-heading">
+          <h2>Recent Mission Lookups</h2>
+        </div>
+        <div id="mission-history-list" class="card-stack"></div>
+      </section>
+
+      <!-- TAB 4: SETTINGS -->
+      <section class="tab-panel" id="tab-settings" aria-label="Settings">
+        <div class="card">
+          <h2>Gemini API Setup</h2>
+          <p class="muted">
+            Your API key is stored <strong>only</strong> on this device in <code>localStorage</code> and sent directly to Google's Gemini API.
+          </p>
+          <label class="field">
+            <span>Gemini API Key</span>
+            <div class="key-row">
+              <input id="api-key-input" type="password" placeholder="AQ... or AIza..." autocomplete="off" />
+              <button id="toggle-key-vis" class="ghost-btn" type="button">Show</button>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>Model (Cheap / Fast vs. Reasoning)</span>
+            <select id="model-select">
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended: Fast &amp; Cheap)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra-Cheap)</option>
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Fast Gemini 4)</option>
+              <option value="gemini-4-neon">gemini-4-neon (Smart &amp; Fast)</option>
+              <option value="gemini-4-carbon">gemini-4-carbon (Deep Reasoning)</option>
+              <option value="custom">Custom model ID...</option>
+            </select>
+          </label>
+
+          <label class="field hidden" id="custom-model-field">
+            <span>Custom Model ID</span>
+            <input id="custom-model-input" type="text" placeholder="e.g. gemini-2.5-flash" />
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <strong>Google Search Grounding</strong>
+              <p class="muted small">Lets Gemini search live launch guides &amp; controls</p>
+            </div>
+            <input id="grounding-toggle" type="checkbox" checked />
+          </label>
+
+          <div class="btn-row">
+            <button id="save-settings-btn" class="primary-btn" type="button">Save Settings</button>
+            <button id="test-api-btn" class="ghost-btn" type="button">Test &amp; Check Models</button>
+          </div>
+          <p id="settings-feedback" class="feedback-msg"></p>
+        </div>
+
+        <div class="card">
+          <h2>Story Progress Gate</h2>
+          <p class="muted">Set your current chapter so later-chapter tips stay spoiler-protected by default.</p>
+          <label class="field">
+            <span>Current Chapter</span>
+            <select id="current-chapter-select">
+              <option value="1">Chapter 1 — Just Like Paradise</option>
+              <option value="2">Chapter 2 — Paradise Lost</option>
+              <option value="3">Chapter 3 — Tits Ass Drug Money</option>
+              <option value="4">Chapter 4 — Vice City, Baby</option>
+              <option value="5">Chapter 5 — Top of the World, Ma!</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>iPhone &amp; Backup</h2>
+          <p class="muted small">
+            On iPhone Safari, tap <strong>Share → Add to Home Screen</strong> for a full-screen app experience. Export your saved Q&amp;As &amp; chapter checklists anytime:
+          </p>
+          <div class="btn-row">
+            <button id="export-btn" class="ghost-btn" type="button">Export JSON</button>
+            <label class="ghost-btn file-label">
+              Import JSON
+              <input id="import-input" type="file" accept="application/json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Thumb Navigation -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button class="nav-btn active" type="button" data-tab="qa">
+        <span class="nav-icon">⚡</span>
+        <span>Quick Q&amp;A</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="chapters">
+        <span class="nav-icon">📖</span>
+        <span>Chapters</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="missions">
+        <span class="nav-icon">🧭</span>
+        <span>Missions</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="settings">
+        <span class="nav-icon">⚙️</span>
+        <span>Setup</span>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
